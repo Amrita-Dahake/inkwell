@@ -4,3 +4,9 @@ node_modules/
 __pycache__/
 .venv/
 *.db
+
+.env.*
+!.env.example
+*.sqlite*
+*.db-*
+.pytest_cache/

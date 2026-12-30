@@ -53,3 +53,34 @@ To rebuild React: cd frontend; npm ci; npm run build
 To test: cd backend; python -m pip install pytest; python -m pytest
 This is a local prototype; do not expose real manuscripts publicly before cloud security hardening.
 Before public hosting: migrate to PostgreSQL; strengthen login/reset rate limits, session cookie storage, authorization and auditing; verify mail delivery, add privacy policy, HTTPS and backups. No public deployment yet.
+
+## Free portfolio demo on Render
+
+The Dockerfile builds React and packages the FastAPI server into one web service.
+For local Windows setup, the included frontend build allows `py run.py` without Node.
+For hosting, use a separate PostgreSQL database (not the local SQLite file).
+
+1. Create a free Supabase project. Choose Connect > Session pooler and copy its URI.
+   Replace the password placeholder with the database password (URL-encode reserved characters).
+2. In Render, choose New > Web Service, connect this repository, select main and Docker.
+   Leave Root Directory blank and use the default Dockerfile and Docker command.
+   Choose the Free instance type. Set health check path to `/api/health`.
+3. Under Environment Variables, set `DATABASE_URL` to the Supabase PostgreSQL URI and
+   `JWT_SECRET` to a random secret of at least 32 characters. Generate it locally with
+   `py -c "import secrets; print(secrets.token_urlsafe(48))"`.
+4. Optional: set `INKWELL_ADMIN_EMAIL` (different from your author email) and
+   `INKWELL_ADMIN_PASSWORD` (unique strong password, 12-64 characters) before the
+   first deployment to create a private editorial account. Remove both variables
+   after verifying login. An existing admin is never overwritten.
+5. Deploy, wait for the service to become live and open the assigned HTTPS URL.
+   Register a new test author. Test submission and editorial review with sample text.
+6. In Supabase, use Table Editor and select the `inkwell` schema. Do not make that
+   schema publicly accessible through the Data API. Keep credentials in Render,
+   not GitHub. Do not upload actual unpublished manuscripts or real customer data.
+
+Free hosting can sleep or pause. This is an MVP/portfolio demonstration, not a
+production-ready service. The AI mentor's external advice requires a valid API key
+and may incur charges; leave it unset for a cost-free demo. Password recovery by
+email requires SMTP configuration. Local database contents are not transferred.
+On each main-branch update, Render rebuilds the app automatically when auto-deploy
+is enabled.
